@@ -10,6 +10,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "LoadLink — Move Heavy Equipment Smarter" },
       { name: "description", content: "On-demand low loader transport. Book, dispatch, and track heavy equipment in real time." },
+      { property: "og:title", content: "LoadLink — Move Heavy Equipment Smarter" },
+      { property: "og:description", content: "On-demand low loader transport. Book, dispatch, and track heavy equipment in real time." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Welcome,

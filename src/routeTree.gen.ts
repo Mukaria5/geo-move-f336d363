@@ -24,6 +24,7 @@ import { Route as ProtectedDashboardDriverRouteImport } from './routes/_protecte
 import { Route as ProtectedDashboardFleetRouteImport } from './routes/_protected/dashboard/fleet'
 import { Route as ProtectedDashboardMoreRouteImport } from './routes/_protected/dashboard/more'
 import { Route as ProtectedDashboardOrdersRouteImport } from './routes/_protected/dashboard/orders'
+import { Route as ProtectedDashboardSettingsRouteImport } from './routes/_protected/dashboard.settings'
 import { Route as ProtectedOnboardingDocumentsRouteImport } from './routes/_protected/onboarding/documents'
 import { Route as ProtectedOnboardingProfileRouteImport } from './routes/_protected/onboarding/profile'
 import { Route as ProtectedOnboardingRoleRouteImport } from './routes/_protected/onboarding/role'
@@ -39,6 +40,7 @@ import { Route as ProtectedDashboardOrdersOrderIdRouteImport } from './routes/_p
 import { Route as ProtectedDashboardOrdersNewRouteImport } from './routes/_protected/dashboard/orders.new'
 import { Route as ProtectedDashboardReportsIndexRouteImport } from './routes/_protected/dashboard/reports.index'
 import { Route as ProtectedDashboardReportsSectionRouteImport } from './routes/_protected/dashboard/reports.$section'
+import { Route as ProtectedDashboardSettingsSectionRouteImport } from './routes/_protected/dashboard.settings_.$section'
 import { Route as ProtectedDashboardTrackingIndexRouteImport } from './routes/_protected/dashboard/tracking.index'
 import { Route as ProtectedDashboardTrackingOrderIdRouteImport } from './routes/_protected/dashboard/tracking.$orderId'
 import { Route as ProtectedDashboardTrackingBoardRouteImport } from './routes/_protected/dashboard/tracking.board'
@@ -127,6 +129,12 @@ const ProtectedDashboardOrdersRoute =
   ProtectedDashboardOrdersRouteImport.update({
     id: '/dashboard/orders',
     path: '/dashboard/orders',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedDashboardSettingsRoute =
+  ProtectedDashboardSettingsRouteImport.update({
+    id: '/dashboard/settings',
+    path: '/dashboard/settings',
     getParentRoute: () => ProtectedRoute,
   } as any)
 const ProtectedOnboardingDocumentsRoute =
@@ -218,6 +226,12 @@ const ProtectedDashboardReportsSectionRoute =
     path: '/dashboard/reports/$section',
     getParentRoute: () => ProtectedRoute,
   } as any)
+const ProtectedDashboardSettingsSectionRoute =
+  ProtectedDashboardSettingsSectionRouteImport.update({
+    id: '/dashboard/settings_/$section',
+    path: '/dashboard/settings/$section',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
 const ProtectedDashboardTrackingIndexRoute =
   ProtectedDashboardTrackingIndexRouteImport.update({
     id: '/dashboard/tracking/',
@@ -306,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/fleet': typeof ProtectedDashboardFleetRouteWithChildren
   '/dashboard/more': typeof ProtectedDashboardMoreRoute
   '/dashboard/orders': typeof ProtectedDashboardOrdersRouteWithChildren
+  '/dashboard/settings': typeof ProtectedDashboardSettingsRoute
   '/onboarding/documents': typeof ProtectedOnboardingDocumentsRoute
   '/onboarding/profile': typeof ProtectedOnboardingProfileRoute
   '/onboarding/role': typeof ProtectedOnboardingRoleRoute
@@ -320,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/orders/$orderId': typeof ProtectedDashboardOrdersOrderIdRoute
   '/dashboard/orders/new': typeof ProtectedDashboardOrdersNewRoute
   '/dashboard/reports/$section': typeof ProtectedDashboardReportsSectionRoute
+  '/dashboard/settings/$section': typeof ProtectedDashboardSettingsSectionRoute
   '/dashboard/tracking/$orderId': typeof ProtectedDashboardTrackingOrderIdRoute
   '/dashboard/tracking/board': typeof ProtectedDashboardTrackingBoardRoute
   '/dashboard/reports/': typeof ProtectedDashboardReportsIndexRoute
@@ -349,6 +365,7 @@ export interface FileRoutesByTo {
   '/dashboard/fleet': typeof ProtectedDashboardFleetRouteWithChildren
   '/dashboard/more': typeof ProtectedDashboardMoreRoute
   '/dashboard/orders': typeof ProtectedDashboardOrdersRouteWithChildren
+  '/dashboard/settings': typeof ProtectedDashboardSettingsRoute
   '/onboarding/documents': typeof ProtectedOnboardingDocumentsRoute
   '/onboarding/profile': typeof ProtectedOnboardingProfileRoute
   '/onboarding/role': typeof ProtectedOnboardingRoleRoute
@@ -363,6 +380,7 @@ export interface FileRoutesByTo {
   '/dashboard/orders/$orderId': typeof ProtectedDashboardOrdersOrderIdRoute
   '/dashboard/orders/new': typeof ProtectedDashboardOrdersNewRoute
   '/dashboard/reports/$section': typeof ProtectedDashboardReportsSectionRoute
+  '/dashboard/settings/$section': typeof ProtectedDashboardSettingsSectionRoute
   '/dashboard/tracking/$orderId': typeof ProtectedDashboardTrackingOrderIdRoute
   '/dashboard/tracking/board': typeof ProtectedDashboardTrackingBoardRoute
   '/dashboard/reports': typeof ProtectedDashboardReportsIndexRoute
@@ -394,6 +412,7 @@ export interface FileRoutesById {
   '/_protected/dashboard/fleet': typeof ProtectedDashboardFleetRouteWithChildren
   '/_protected/dashboard/more': typeof ProtectedDashboardMoreRoute
   '/_protected/dashboard/orders': typeof ProtectedDashboardOrdersRouteWithChildren
+  '/_protected/dashboard/settings': typeof ProtectedDashboardSettingsRoute
   '/_protected/onboarding/documents': typeof ProtectedOnboardingDocumentsRoute
   '/_protected/onboarding/profile': typeof ProtectedOnboardingProfileRoute
   '/_protected/onboarding/role': typeof ProtectedOnboardingRoleRoute
@@ -408,6 +427,7 @@ export interface FileRoutesById {
   '/_protected/dashboard/orders/$orderId': typeof ProtectedDashboardOrdersOrderIdRoute
   '/_protected/dashboard/orders/new': typeof ProtectedDashboardOrdersNewRoute
   '/_protected/dashboard/reports/$section': typeof ProtectedDashboardReportsSectionRoute
+  '/_protected/dashboard/settings_/$section': typeof ProtectedDashboardSettingsSectionRoute
   '/_protected/dashboard/tracking/$orderId': typeof ProtectedDashboardTrackingOrderIdRoute
   '/_protected/dashboard/tracking/board': typeof ProtectedDashboardTrackingBoardRoute
   '/_protected/dashboard/reports/': typeof ProtectedDashboardReportsIndexRoute
@@ -439,6 +459,7 @@ export interface FileRouteTypes {
     | '/dashboard/fleet'
     | '/dashboard/more'
     | '/dashboard/orders'
+    | '/dashboard/settings'
     | '/onboarding/documents'
     | '/onboarding/profile'
     | '/onboarding/role'
@@ -453,6 +474,7 @@ export interface FileRouteTypes {
     | '/dashboard/orders/$orderId'
     | '/dashboard/orders/new'
     | '/dashboard/reports/$section'
+    | '/dashboard/settings/$section'
     | '/dashboard/tracking/$orderId'
     | '/dashboard/tracking/board'
     | '/dashboard/reports/'
@@ -482,6 +504,7 @@ export interface FileRouteTypes {
     | '/dashboard/fleet'
     | '/dashboard/more'
     | '/dashboard/orders'
+    | '/dashboard/settings'
     | '/onboarding/documents'
     | '/onboarding/profile'
     | '/onboarding/role'
@@ -496,6 +519,7 @@ export interface FileRouteTypes {
     | '/dashboard/orders/$orderId'
     | '/dashboard/orders/new'
     | '/dashboard/reports/$section'
+    | '/dashboard/settings/$section'
     | '/dashboard/tracking/$orderId'
     | '/dashboard/tracking/board'
     | '/dashboard/reports'
@@ -526,6 +550,7 @@ export interface FileRouteTypes {
     | '/_protected/dashboard/fleet'
     | '/_protected/dashboard/more'
     | '/_protected/dashboard/orders'
+    | '/_protected/dashboard/settings'
     | '/_protected/onboarding/documents'
     | '/_protected/onboarding/profile'
     | '/_protected/onboarding/role'
@@ -540,6 +565,7 @@ export interface FileRouteTypes {
     | '/_protected/dashboard/orders/$orderId'
     | '/_protected/dashboard/orders/new'
     | '/_protected/dashboard/reports/$section'
+    | '/_protected/dashboard/settings_/$section'
     | '/_protected/dashboard/tracking/$orderId'
     | '/_protected/dashboard/tracking/board'
     | '/_protected/dashboard/reports/'
@@ -674,6 +700,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDashboardOrdersRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/dashboard/settings': {
+      id: '/_protected/dashboard/settings'
+      path: '/dashboard/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof ProtectedDashboardSettingsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/onboarding/documents': {
       id: '/_protected/onboarding/documents'
       path: '/onboarding/documents'
@@ -777,6 +810,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard/reports/$section'
       fullPath: '/dashboard/reports/$section'
       preLoaderRoute: typeof ProtectedDashboardReportsSectionRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/dashboard/settings_/$section': {
+      id: '/_protected/dashboard/settings_/$section'
+      path: '/dashboard/settings/$section'
+      fullPath: '/dashboard/settings/$section'
+      preLoaderRoute: typeof ProtectedDashboardSettingsSectionRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/dashboard/tracking/': {
@@ -983,10 +1023,12 @@ interface ProtectedRouteChildren {
   ProtectedDashboardFleetRoute: typeof ProtectedDashboardFleetRouteWithChildren
   ProtectedDashboardMoreRoute: typeof ProtectedDashboardMoreRoute
   ProtectedDashboardOrdersRoute: typeof ProtectedDashboardOrdersRouteWithChildren
+  ProtectedDashboardSettingsRoute: typeof ProtectedDashboardSettingsRoute
   ProtectedOnboardingDocumentsRoute: typeof ProtectedOnboardingDocumentsRoute
   ProtectedOnboardingProfileRoute: typeof ProtectedOnboardingProfileRoute
   ProtectedOnboardingRoleRoute: typeof ProtectedOnboardingRoleRoute
   ProtectedDashboardReportsSectionRoute: typeof ProtectedDashboardReportsSectionRoute
+  ProtectedDashboardSettingsSectionRoute: typeof ProtectedDashboardSettingsSectionRoute
   ProtectedDashboardTrackingOrderIdRoute: typeof ProtectedDashboardTrackingOrderIdRoute
   ProtectedDashboardTrackingBoardRoute: typeof ProtectedDashboardTrackingBoardRoute
   ProtectedDashboardReportsIndexRoute: typeof ProtectedDashboardReportsIndexRoute
@@ -1000,10 +1042,13 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedDashboardFleetRoute: ProtectedDashboardFleetRouteWithChildren,
   ProtectedDashboardMoreRoute: ProtectedDashboardMoreRoute,
   ProtectedDashboardOrdersRoute: ProtectedDashboardOrdersRouteWithChildren,
+  ProtectedDashboardSettingsRoute: ProtectedDashboardSettingsRoute,
   ProtectedOnboardingDocumentsRoute: ProtectedOnboardingDocumentsRoute,
   ProtectedOnboardingProfileRoute: ProtectedOnboardingProfileRoute,
   ProtectedOnboardingRoleRoute: ProtectedOnboardingRoleRoute,
   ProtectedDashboardReportsSectionRoute: ProtectedDashboardReportsSectionRoute,
+  ProtectedDashboardSettingsSectionRoute:
+    ProtectedDashboardSettingsSectionRoute,
   ProtectedDashboardTrackingOrderIdRoute:
     ProtectedDashboardTrackingOrderIdRoute,
   ProtectedDashboardTrackingBoardRoute: ProtectedDashboardTrackingBoardRoute,

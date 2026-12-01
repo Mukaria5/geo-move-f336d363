@@ -107,7 +107,7 @@ function SectionBody({ section, d, range, role }: BodyProps & { section: Section
   }
 }
 
-const staffRoles = (role: string) => role === "admin" || role === "fleet" || role === "dispatcher";
+const staffRoles = (role: string) => role === "admin" || role === "fleet" || role === "dispatcher" || role === "manager";
 
 function RevenueSection({ d, range, role }: BodyProps) {
   const k = useMemo(() => overviewKpis(d), [d]);
@@ -152,7 +152,7 @@ function RevenueSection({ d, range, role }: BodyProps) {
       <ChartCard title="Revenue by client" series={byClient.slice(0, 10)} format={fmtKSh} />
       <SectionCard title="Top clients">
         <RankRows series={byClient.slice(0, 10)} format={fmtKSh} suffix="revenue"
-          linkFor={(s) => (s.id && (role === "admin" || role === "fleet") ? `/dashboard/fleet/clients/${s.id}` : null)} />
+          linkFor={(s) => (s.id && (role === "admin" || role === "fleet" || role === "manager") ? `/dashboard/fleet/clients/${s.id}` : null)} />
       </SectionCard>
       <ChartCard title="Revenue by vehicle" series={byVehicle.slice(0, 10)} format={fmtKSh} />
       <ChartCard title="Revenue by route" series={byRoute.slice(0, 10)} format={fmtKSh} />
@@ -370,7 +370,7 @@ function ClientsSection({ d, range, role }: BodyProps) {
   const revenue = rows.reduce((a, r) => a + r.revenue, 0);
   const outstanding = rows.reduce((a, r) => a + r.outstanding, 0);
   const orders = rows.reduce((a, r) => a + r.orders, 0);
-  const canOpenProfile = role === "admin" || role === "fleet";
+  const canOpenProfile = role === "admin" || role === "fleet" || role === "manager";
 
   const kpiRows = [
     { label: "Clients", m: { value: rows.length, quality: "actual" as const }, format: fmtNum },

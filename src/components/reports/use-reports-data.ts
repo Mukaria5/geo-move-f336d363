@@ -34,7 +34,7 @@ async function safe<T>(p: AnySelect): Promise<T[]> {
   return (data as T[]) ?? [];
 }
 
-const isStaffRole = (r: AppRole | null) => r === "admin" || r === "fleet" || r === "dispatcher";
+const isStaffRole = (r: AppRole | null) => r === "admin" || r === "fleet" || r === "dispatcher" || r === "manager";
 
 export function useReportsDataset() {
   const { user, role } = useAuth();
@@ -71,7 +71,7 @@ export function useReportsDataset() {
       // vehicles and drivers; admin / dispatcher see the whole operation.
       let truckQ = supabase.from("trucks").select("*");
       let driverQ = supabase.from("drivers").select("*");
-      if (role === "fleet") {
+      if (role === "fleet" || role === "manager") {
         truckQ = truckQ.eq("owner_id", uid!);
         driverQ = driverQ.eq("owner_id", uid!);
       }

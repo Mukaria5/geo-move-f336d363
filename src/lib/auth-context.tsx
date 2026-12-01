@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AppRole = "client" | "driver" | "fleet" | "admin" | "dispatcher";
+export type AppRole = "client" | "driver" | "fleet" | "admin" | "dispatcher" | "manager";
 
 type AuthCtx = {
   user: User | null;
@@ -84,6 +84,7 @@ export function dashboardPath(role: AppRole | null): string {
   switch (role) {
     case "driver": return "/dashboard/driver";
     case "fleet": return "/dashboard/fleet";
+    case "manager": return "/dashboard/fleet";
     case "admin": return "/dashboard/admin";
     case "dispatcher": return "/dashboard/orders";
     case "client": return "/dashboard/client";

@@ -127,11 +127,14 @@ export function modulesFor(role: AppRole): ModuleGroup[] {
     ];
   }
   // fleet (company admin / manager)
+  const accountItems = role === "fleet"
+    ? [...ACCOUNT, { to: "/dashboard/settings", label: "Company settings", desc: "Profile, team, and workspace controls", icon: Building2 }]
+    : ACCOUNT;
   return [
     { group: "Operations", items: OPERATIONS },
     { group: "Finance", items: FINANCE },
     { group: "Reports", items: reportsFor(role) },
-    { group: "Account", items: ACCOUNT },
+    { group: "Account", items: accountItems },
   ];
 }
 
@@ -148,5 +151,6 @@ export function primaryModulesFor(role: AppRole): ModuleLink[] {
     "/dashboard/fleet/finance",
     "/dashboard/reports",
   ];
+  if (role === "fleet") wanted.push("/dashboard/settings");
   return wanted.map((w) => flat.find((m) => m.to === w)).filter(Boolean) as ModuleLink[];
 }

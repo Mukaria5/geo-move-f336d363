@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { COMPANY_DEFAULTS, COMPANY_INVITABLE_ROLES, defaultCompanySettings, isCompanyInviteRole } from "../src/lib/company-settings";
+import { COMPANY_DEFAULTS, COMPANY_INVITABLE_ROLES, canManageCompanySettings, defaultCompanySettings, isCompanyInviteRole } from "../src/lib/company-settings";
 
 describe("company settings requirements", () => {
   test("uses the requested Kenya company defaults", () => {
@@ -13,6 +13,13 @@ describe("company settings requirements", () => {
     expect(isCompanyInviteRole("fleet")).toBe(false);
     expect(isCompanyInviteRole("admin")).toBe(false);
     expect(isCompanyInviteRole("manager")).toBe(true);
+  });
+
+  test("limits company administration to the company owner role", () => {
+    expect(canManageCompanySettings("fleet")).toBe(true);
+    expect(canManageCompanySettings("manager")).toBe(false);
+    expect(canManageCompanySettings("dispatcher")).toBe(false);
+    expect(canManageCompanySettings(null)).toBe(false);
   });
 
   test("does not invent a VAT rate or make finance defaults immutable", () => {

@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, type AppRole } from "@/lib/auth-context";
 import {
-  COMPANY_DEFAULTS, COMPANY_SETTINGS_SECTIONS, ROLE_LABELS, defaultCompanySettings,
+  COMPANY_DEFAULTS, COMPANY_SETTINGS_SECTIONS, ROLE_LABELS, canManageCompanySettings, defaultCompanySettings,
   mergeSettingsRecord, type CompanyInviteRole, type CompanySettingsDraft, type SettingsRecord,
   type SettingsSectionKey,
 } from "@/lib/company-settings";
@@ -155,10 +155,10 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
   const [inviteForm, setInviteForm] = useState({ full_name: "", email: "", phone: "", role: "manager" as CompanyInviteRole, department: "", responsibilities: [] as string[] });
   const [securityStatus, setSecurityStatus] = useState("Checking security options…");
 
-  const canManage = role === "fleet";
+  const canManage = canManageCompanySettings(role);
 
   const loadData = useCallback(async () => {
-    if (!user || role !== "fleet") return;
+    if (!user || !canManageCompanySettings(role)) return;
     setLoading(true);
     setError(null);
     const [companyResult, settingsResult, memberResult] = await Promise.all([
@@ -223,13 +223,13 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
   }, [role, user]);
 
   useEffect(() => {
-    if (!authLoading && role !== "fleet") navigate({ to: "/dashboard/more", replace: true });
+    if (!authLoading && !canManageCompanySettings(role)) navigate({ to: "/dashboard/more", replace: true });
   }, [authLoading, navigate, role]);
 
   useEffect(() => { void loadData(); }, [loadData]);
 
   const loadAudit = useCallback(async () => {
-    if (!user || role !== "fleet" || section !== "audit") return;
+    if (!user || !canManageCompanySettings(role) || section !== "audit") return;
     let query = supabase.from("company_audit_logs").select("*", { count: "exact" }).eq("company_user_id", user.id).order("created_at", { ascending: false });
     if (auditModule !== "all") query = query.eq("module", auditModule);
     if (auditFrom) query = query.gte("created_at", `${auditFrom}T00:00:00.000Z`);
@@ -303,19 +303,18 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
   async function savePreferences(group?: keyof CompanySettingsDraft) {
     if (!user || !canManage) return;
     setSaving(true);
-    const defaults = defaultCompanySettings();
-    const values: Database["public"]["Tables"]["company_settings"]["Insert"] = {
-      company_user_id: user.id,
-      operational_settings: (group && group !== "operational_settings" && settingsExist ? undefined : preferences.operational_settings) as Json | undefined,
-      finance_settings: (group && group !== "finance_settings" && settingsExist ? undefined : preferences.finance_settings) as Json | undefined,
-      notification_settings: (group && group !== "notification_settings" && settingsExist ? undefined : preferences.notification_settings) as Json | undefined,
-      administration_settings: (group && group !== "administration_settings" && settingsExist ? undefined : preferences.administration_settings) as Json | undefined,
-    };
-    if (!settingsExist) {
-      values.operational_settings = preferences.operational_settings as Json;
-      values.finance_settings = preferences.finance_settings as Json;
-      values.notification_settings = preferences.notification_settings as Json;
-      values.administration_settings = preferences.administration_settings as Json;
+    const values: Database["public"]["Tables"]["company_settings"]["Insert"] = { company_user_id: user.id };
+    if (!settingsExist || !group || group === "operational_settings") {
+      values.operational_settings = preferences.operational_settings as NonNullable<Json>;
+    }
+    if (!settingsExist || !group || group === "finance_settings") {
+      values.finance_settings = preferences.finance_settings as NonNullable<Json>;
+    }
+    if (!settingsExist || !group || group === "notification_settings") {
+      values.notification_settings = preferences.notification_settings as NonNullable<Json>;
+    }
+    if (!settingsExist || !group || group === "administration_settings") {
+      values.administration_settings = preferences.administration_settings as NonNullable<Json>;
     }
     const { error: saveError } = await supabase.from("company_settings").upsert(values, { onConflict: "company_user_id" });
     setSaving(false);

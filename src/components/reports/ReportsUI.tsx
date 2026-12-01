@@ -50,6 +50,7 @@ export const ALL_SECTIONS = REPORT_SECTIONS.map((s) => s.key);
 export const ROLE_SECTIONS: Record<string, SectionKey[]> = {
   admin: ALL_SECTIONS,
   fleet: ALL_SECTIONS,
+  manager: ALL_SECTIONS,
   dispatcher: ["overview", "orders", "fleet", "drivers", "fuel", "delivery"],
   driver: ["overview", "orders", "delivery"],
   client: ["overview", "orders", "revenue", "delivery"],

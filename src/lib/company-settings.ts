@@ -19,6 +19,10 @@ export function isCompanyInviteRole(role: string): role is CompanyInviteRole {
   return COMPANY_INVITABLE_ROLES.some((candidate) => candidate === role);
 }
 
+export function canManageCompanySettings(role: AppRole | null): boolean {
+  return role === "fleet";
+}
+
 export type SettingsSectionKey =
   | "company"
   | "team"
