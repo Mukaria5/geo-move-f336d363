@@ -85,6 +85,7 @@ const DRIVER_STATUSES = ["available", "assigned", "driving", "loading", "offload
 const PAYMENT_METHODS = ["cash", "bank_transfer", "mobile_money", "cheque", "other"];
 const EXPENSE_CATEGORIES = ["fuel", "maintenance", "driver_allowance", "tolls", "repairs", "insurance", "licences", "office", "other"];
 const REVENUE_CATEGORIES = ["transport", "loading", "offloading", "fuel_surcharge", "tolls", "other"];
+const COMPANY_EXPORT_TABLES = new Set(["orders", "trucks", "drivers", "clients", "invoices", "payments", "expenses"]);
 
 function textRecord(value: unknown): SettingsRecord {
   return value && typeof value === "object" && !Array.isArray(value) ? value as SettingsRecord : {};
@@ -267,6 +268,15 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
     setPreferences((current) => ({ ...current, [group]: updatePath(current[group], path, value) }));
   };
 
+  const markAdministrationReviewed = (key: "roles_reviewed" | "integrations_reviewed") => {
+    const nextPreferences: CompanySettingsDraft = {
+      ...preferences,
+      administration_settings: { ...preferences.administration_settings, [key]: true },
+    };
+    setPreferences(nextPreferences);
+    void savePreferences("administration_settings", nextPreferences);
+  };
+
   async function saveCompany(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!user || !profile || !canManage) return;
@@ -300,21 +310,21 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
     else { toast.success("Company profile saved"); await loadData(); }
   }
 
-  async function savePreferences(group?: keyof CompanySettingsDraft) {
+  async function savePreferences(group?: keyof CompanySettingsDraft, draft: CompanySettingsDraft = preferences) {
     if (!user || !canManage) return;
     setSaving(true);
     const values: Database["public"]["Tables"]["company_settings"]["Insert"] = { company_user_id: user.id };
     if (!settingsExist || !group || group === "operational_settings") {
-      values.operational_settings = preferences.operational_settings as NonNullable<Json>;
+      values.operational_settings = draft.operational_settings as NonNullable<Json>;
     }
     if (!settingsExist || !group || group === "finance_settings") {
-      values.finance_settings = preferences.finance_settings as NonNullable<Json>;
+      values.finance_settings = draft.finance_settings as NonNullable<Json>;
     }
     if (!settingsExist || !group || group === "notification_settings") {
-      values.notification_settings = preferences.notification_settings as NonNullable<Json>;
+      values.notification_settings = draft.notification_settings as NonNullable<Json>;
     }
     if (!settingsExist || !group || group === "administration_settings") {
-      values.administration_settings = preferences.administration_settings as NonNullable<Json>;
+      values.administration_settings = draft.administration_settings as NonNullable<Json>;
     }
     const { error: saveError } = await supabase.from("company_settings").upsert(values, { onConflict: "company_user_id" });
     setSaving(false);
@@ -322,7 +332,6 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
     else {
       setSettingsExist(true);
       toast.success("Settings saved");
-      if (group === "operational_settings") await supabase.from("company_audit_logs").select("id", { head: true, count: "exact" }).eq("company_user_id", user.id);
       await loadData();
     }
   }
@@ -385,13 +394,13 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
     }
   }
 
-  async function memberAction(member: MemberRow, action: string, values?: { status?: string; role?: CompanyInviteRole }) {
+  async function memberAction(member: MemberRow, action: string, values?: { status?: string; role?: CompanyInviteRole; department?: string; responsibilities?: string[] }) {
     if (member.company_user_id !== user?.id) return;
     if (action === "status" && values?.status === "deactivated" && !window.confirm(`Deactivate ${member.full_name}? They will lose company access.`)) return;
     const { error: actionError } = await supabase.rpc("manage_company_member", {
       _member_id: member.id, _action: action, _status: values?.status,
-      _role: values?.role, _department: member.department ?? undefined,
-      _responsibilities: member.responsibilities,
+      _role: values?.role, _department: values?.department ?? member.department ?? undefined,
+      _responsibilities: values?.responsibilities ?? member.responsibilities,
     });
     if (actionError) toast.error(actionError.message);
     else { toast.success(action === "resend" ? "Invitation link renewed" : "Team access updated"); await loadData(); }
@@ -404,10 +413,23 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
   }
 
   async function exportCompanyData(table: string, title: string) {
-    const client = supabase as unknown as { from: (name: string) => { select: (columns: string) => { order: (column: string, options: { ascending: boolean }) => { limit: (amount: number) => Promise<{ data: Record<string, unknown>[] | null; error: { message: string } | null }> } } } };
-    const { data, error: exportError } = await client.from(table).select("*").order("created_at", { ascending: false }).limit(10000);
-    if (exportError) { toast.error("This company export could not be prepared."); return; }
-    const rows = data ?? [];
+    if (!COMPANY_EXPORT_TABLES.has(table)) { toast.error("This company export is not available."); return; }
+    type ExportQuery = {
+      order: (column: string, options: { ascending: boolean }) => ExportQuery;
+      range: (from: number, to: number) => Promise<{ data: Record<string, unknown>[] | null; error: { message: string } | null }>;
+    };
+    const client = supabase as unknown as { from: (name: string) => { select: (columns: string) => ExportQuery } };
+    const rows: Record<string, unknown>[] = [];
+    const pageSize = 1000;
+    for (let offset = 0; offset < 10000; offset += pageSize) {
+      const { data, error: exportError } = await client.from(table).select("*")
+        .order("created_at", { ascending: false }).order("id", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (exportError) { toast.error("This company export could not be prepared."); return; }
+      const page = data ?? [];
+      rows.push(...page);
+      if (page.length < pageSize) break;
+    }
     const columns = Array.from(new Set(rows.flatMap((row) => Object.keys(row))));
     if (columns.length === 0) { downloadRows(table, `${company?.display_name || company?.company_name || "Company"} — ${title}`, ["No records"], []); return; }
     downloadRows(table, `${company?.display_name || company?.company_name || "Company"} — ${title}`, columns, rows.map((row) => columns.map((key) => row[key])));
@@ -474,12 +496,12 @@ export function SettingsCenter({ section }: { section: "overview" | SettingsSect
           {section === "overview" && <OverviewPanel company={company} memberCount={members.length + 1} active={activeMembers} invited={invitedMembers} suspended={suspendedMembers} items={items} />}
           {section === "company" && <CompanyProfilePanel profile={profile} logoUrl={logoUrl} saving={saving} updateProfile={updateProfile} onSave={saveCompany} onUpload={uploadLogo} onRemoveLogo={removeLogo} onReset={() => { if (company) { setProfile({ ...profile, company_name: company.company_name, display_name: company.display_name ?? company.company_name }); toast.message("Unsaved name changes restored."); } }} />}
           {section === "team" && <TeamPanel members={teamRows} allMembers={members} search={teamSearch} setSearch={setTeamSearch} roleFilter={teamRole} setRoleFilter={setTeamRole} statusFilter={teamStatus} setStatusFilter={setTeamStatus} inviteOpen={showInvite} setInviteOpen={setShowInvite} inviteForm={inviteForm} setInviteForm={setInviteForm} inviteUrl={inviteUrl} setInviteUrl={setInviteUrl} inviteBusy={inviteBusy} onInvite={createInvite} onAction={memberAction} onCopy={copyInvite} onResend={(member) => void memberAction(member, "resend")} onRecovery={sendRecovery} />}
-          {section === "roles" && <RolesPanel reviewed={rolesReviewed} onReview={() => { changePreference("administration_settings", ["roles_reviewed"], true); void savePreferences("administration_settings"); }} />}
+          {section === "roles" && <RolesPanel reviewed={rolesReviewed} onReview={() => markAdministrationReviewed("roles_reviewed")} />}
           {section === "operations" && <OperationsPanel record={preferences.operational_settings} onChange={(path, value) => changePreference("operational_settings", path, value)} onSave={() => void savePreferences("operational_settings")} saving={saving} />}
           {section === "finance" && <FinancePanel record={preferences.finance_settings} onChange={(path, value) => changePreference("finance_settings", path, value)} onSave={() => void savePreferences("finance_settings")} saving={saving} />}
           {section === "notifications" && <NotificationsPanel record={preferences.notification_settings} onChange={(path, value) => changePreference("notification_settings", path, value)} onSave={() => void savePreferences("notification_settings")} saving={saving} />}
           {section === "security" && <SecurityPanel userEmail={user?.email ?? null} securityStatus={securityStatus} onRecovery={() => user?.email && void sendRecovery(user.email)} />}
-          {section === "integrations" && <IntegrationsPanel reviewed={integrationsReviewed} onReview={() => { changePreference("administration_settings", ["integrations_reviewed"], true); void savePreferences("administration_settings"); }} />}
+          {section === "integrations" && <IntegrationsPanel reviewed={integrationsReviewed} onReview={() => markAdministrationReviewed("integrations_reviewed")} />}
           {section === "audit" && <AuditPanel rows={audit} count={auditCount} page={auditPage} setPage={setAuditPage} module={auditModule} setModule={(value) => { setAuditPage(0); setAuditModule(value); }} search={auditSearch} setSearch={(value) => { setAuditPage(0); setAuditSearch(value); }} from={auditFrom} setFrom={(value) => { setAuditPage(0); setAuditFrom(value); }} to={auditTo} setTo={(value) => { setAuditPage(0); setAuditTo(value); }} />}
           {section === "overview" && <ExportsPanel onExport={exportCompanyData} />}
         </section>
