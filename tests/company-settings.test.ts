@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { COMPANY_DEFAULTS, COMPANY_INVITABLE_ROLES, canManageCompanySettings, defaultCompanySettings, isCompanyInviteRole } from "../src/lib/company-settings";
+import { COMPANY_DEFAULTS, COMPANY_EXPORT_OWNER_COLUMNS, COMPANY_INVITABLE_ROLES, canManageCompanySettings, defaultCompanySettings, isCompanyInviteRole } from "../src/lib/company-settings";
 
 describe("company settings requirements", () => {
   test("uses the requested Kenya company defaults", () => {
@@ -20,6 +20,18 @@ describe("company settings requirements", () => {
     expect(canManageCompanySettings("manager")).toBe(false);
     expect(canManageCompanySettings("dispatcher")).toBe(false);
     expect(canManageCompanySettings(null)).toBe(false);
+  });
+
+  test("scopes every company data export to the owning company's records", () => {
+    expect(COMPANY_EXPORT_OWNER_COLUMNS).toEqual({
+      orders: "fleet_owner_user_id",
+      trucks: "owner_id",
+      drivers: "owner_id",
+      clients: "owner_id",
+      invoices: "owner_id",
+      payments: "owner_id",
+      expenses: "owner_id",
+    });
   });
 
   test("does not invent a VAT rate or make finance defaults immutable", () => {

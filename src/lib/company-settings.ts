@@ -15,6 +15,16 @@ export const COMPANY_DEFAULTS = {
 export const COMPANY_INVITABLE_ROLES = ["manager", "dispatcher", "driver"] as const;
 export type CompanyInviteRole = (typeof COMPANY_INVITABLE_ROLES)[number];
 
+export const COMPANY_EXPORT_OWNER_COLUMNS = {
+  orders: "fleet_owner_user_id",
+  trucks: "owner_id",
+  drivers: "owner_id",
+  clients: "owner_id",
+  invoices: "owner_id",
+  payments: "owner_id",
+  expenses: "owner_id",
+} as const;
+
 export function isCompanyInviteRole(role: string): role is CompanyInviteRole {
   return COMPANY_INVITABLE_ROLES.some((candidate) => candidate === role);
 }
